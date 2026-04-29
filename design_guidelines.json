@@ -1,0 +1,101 @@
+{
+  "theme": "dark",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) + Terminal Aesthetic",
+  "colors": {
+    "background": {
+      "default": "#0D1117",
+      "panel": "#161B22",
+      "hover": "#21262D"
+    },
+    "text": {
+      "primary": "#E6EDF3",
+      "secondary": "#8B949E",
+      "muted": "#484F58"
+    },
+    "accent": {
+      "up_buy": "#00C853",
+      "down_sell": "#FF1744",
+      "premium_gold": "#FFD700",
+      "focus_ring": "#007AFF"
+    },
+    "border": {
+      "default": "#30363D",
+      "active": "#8B949E"
+    }
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Chivo, sans-serif",
+      "weights": ["400", "700"],
+      "usage": "Use for module titles, navigation headers, and marketing pages."
+    },
+    "body_and_data": {
+      "font_family": "JetBrains Mono, monospace",
+      "weights": ["400", "500", "700"],
+      "usage": "CRITICAL: Must be used for ALL numerical data, ticker symbols, prices, order book volumes, and standard body text for vertical alignment."
+    },
+    "scales": {
+      "h1": "text-3xl sm:text-4xl tracking-tight",
+      "h2": "text-2xl sm:text-3xl tracking-tight",
+      "h3": "text-xl sm:text-2xl",
+      "module_title": "text-sm font-bold uppercase tracking-[0.1em]",
+      "body": "text-sm",
+      "micro_data": "text-xs font-mono"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Control Room Dense - Optimized for 1440px+ desktop. High data density, structural clarity.",
+    "dashboard_grid": "3-panel structure. Left: w-[280px] fixed. Center: flex-1 (min-w-[600px]). Right: w-[320px] fixed. Use h-screen layout.",
+    "gaps": "gap-2 or gap-4 depending on panel separation.",
+    "padding": "Internal panel padding: p-3 or p-4. Dense lists: py-1 px-2.",
+    "alignment": "Numbers right-aligned. Tickers left-aligned. Column headers must strictly match data alignment."
+  },
+  "surfaces": {
+    "strategy": "Grid Borders (The 'Technical' Look). Expose the skeleton.",
+    "panels": "Solid #161B22 background. 1px solid border (#30363D). NO drop shadows. NO glassmorphism. Sharp edges (rounded-none or rounded-sm max 4px).",
+    "modals": "Solid background, sharp border, subtle dark overlay backdrop-blur-sm bg-black/50."
+  },
+  "components": {
+    "buttons": "Flat, sharp borders. Buy = bg-[#00C853]/10 text-[#00C853] border border-[#00C853]/30 hover:bg-[#00C853]/20. Sell = bg-[#FF1744]/10 text-[#FF1744] border border-[#FF1744]/30 hover:bg-[#FF1744]/20.",
+    "inputs": "Shadcn based, heavily customized: bg-[#0D1117] border-[#30363D] text-[#E6EDF3] focus:ring-1 focus:ring-[#007AFF] font-mono.",
+    "charts": "TradingView Lightweight Charts for the center candlestick view. Ensure chart background matches #161B22. Skeleton loaders for chart instantiation.",
+    "lists": "Watchlist & Orderbook rows must have hover:bg-[#21262D]. Use dynamic text coloring for positive/negative changes.",
+    "indicators": "Small toggle chips (bg-[#21262D] text-[#8B949E] data-[state=on]:text-[#FFD700]).",
+    "navigation_bottom": "Fixed bottom bar, border-t border-[#30363D], text-xs tracking-wider uppercase."
+  },
+  "icons_and_assets": {
+    "library": "Phosphor Icons (@phosphor-icons/react) for dense, professional UI.",
+    "style": "Regular or Bold weight depending on active state. Size 16px to 20px."
+  },
+  "image_urls": [
+    {
+      "category": "hero_auth_background",
+      "url": "https://images.unsplash.com/photo-1635519514656-a1e4cd52d0ad?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzOTB8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjB0cmFkZXIlMjBkYXJrJTIwc2lsaG91ZXR0ZXxlbnwwfHx8fDE3Nzc0MjI0MTl8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Dark silhouette of professional trader at desk. Apply bg-black/60 overlay to ensure login form readability."
+    },
+    {
+      "category": "premium_asset_icon",
+      "url": "https://images.unsplash.com/photo-1768337099525-1f2b4c872381?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwyfHxnb2xkJTIwY29pbiUyMGFic3RyYWN0JTIwZGFya3xlbnwwfHx8fDE3Nzc0MjI0MTl8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Abstract gold coin for XAU/USD or premium feature highlights."
+    }
+  ],
+  "motion_and_interactions": {
+    "price_ticks": "Micro-animations for price updates: flash bg-[#00C853]/20 for UP tick, bg-[#FF1744]/20 for DOWN tick. Transition bg color 300ms ease-out.",
+    "hover_states": "Instant background color change on list rows. No sluggish transitions.",
+    "loading": "Skeleton loaders (pulse animation with bg-[#21262D]) for all data panels before WebSocket connection."
+  },
+  "accessibility": {
+    "contrast": "Ensure text against #161B22 meets 4.5:1 ratio. #8B949E passes AA for large text, #E6EDF3 passes AAA.",
+    "testing_attributes": "All interactive elements (Watchlist rows, buy/sell buttons, indicator toggles) MUST have data-testid attributes (e.g., data-testid='watchlist-row-AAPL')."
+  },
+  "instructions_to_main_agent": [
+    "Install and use 'Chivo' and 'JetBrains Mono' via standard fonts or Google Fonts integration.",
+    "Install @phosphor-icons/react for iconography.",
+    "Do not use Shadcn 'Card' components with deep shadows or large radii. Use raw divs with border-[#30363D] and rounded-sm to maintain the terminal aesthetic.",
+    "Use TradingView Lightweight Charts library for the center panel. Do not attempt to build a custom candlestick chart from scratch.",
+    "Ensure the layout does not scroll as a whole (h-screen, overflow-hidden on body). Only internal panels (like Watchlist and Order Book) should have overflow-y-auto with customized hidden scrollbars.",
+    "In the order book, the depth visualization (bids/asks bars) should be rendered using absolutely positioned divs with low opacity background colors behind the numbers.",
+    "Implement the bottom navigation bar firmly fixed to the bottom of the viewport.",
+    "Strictly adhere to the exact color hex codes requested: #0D1117 (bg), #161B22 (panels), #00C853 (buy), #FF1744 (sell), #FFD700 (gold)."
+  ]
+}
