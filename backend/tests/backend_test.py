@@ -15,8 +15,8 @@ import requests
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://trade-signals-pro-8.preview.emergentagent.com").rstrip("/")
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "admin@nexus.trade"
-ADMIN_PASSWORD = "admin123"
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@nexus.trade")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
 
 # ---------- Fixtures ----------

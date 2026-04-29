@@ -28,7 +28,9 @@ export default function SignalsPanel({ symbol }) {
       try {
         const { data } = await api.get("/signals/recent", { params: { symbol, limit: 12 } });
         if (alive) setSignals(data);
-      } catch {/* */}
+      } catch (err) {
+        console.error("signals fetch failed:", err);
+      }
     };
     fetchData();
     const id = setInterval(fetchData, 4000);

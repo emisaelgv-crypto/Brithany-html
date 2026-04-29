@@ -61,8 +61,8 @@ export default function Watchlist({ activeSymbol, onSelect }) {
           }
           return data;
         });
-      } catch {
-        /* ignore */
+      } catch (err) {
+        console.error("watchlist quotes fetch failed:", err);
       }
     };
     fetchQuotes();

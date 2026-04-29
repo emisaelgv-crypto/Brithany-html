@@ -194,7 +194,7 @@ export default function EducationDetail() {
           </h2>
           <ul className="space-y-2">
             {c.interpret.map((line, i) => (
-              <li key={i} className="flex gap-2 text-sm text-nx-text leading-relaxed">
+              <li key={line} className="flex gap-2 text-sm text-nx-text leading-relaxed">
                 <span className="nx-mono text-[10px] text-nx-gold mt-1 shrink-0">{String(i + 1).padStart(2, "0")}</span>
                 <span>{line}</span>
               </li>

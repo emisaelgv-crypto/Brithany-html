@@ -11,7 +11,9 @@ export default function OrderBookPanel({ symbol }) {
       try {
         const { data } = await api.get(`/market/orderbook/${encodeURIComponent(symbol)}`);
         if (alive) setBook(data);
-      } catch {/* */}
+      } catch (err) {
+        console.error("orderbook fetch failed:", err);
+      }
     };
     fetchData();
     const id = setInterval(fetchData, 1500);
@@ -67,7 +69,7 @@ export default function OrderBookPanel({ symbol }) {
           </div>
           {book.bids.map((b, i) => (
             <div
-              key={i}
+              key={`bid-${b.price}-${i}`}
               className="relative grid grid-cols-2 px-2 py-0.5 hover:bg-nx-hover"
             >
               <div
@@ -90,7 +92,7 @@ export default function OrderBookPanel({ symbol }) {
           </div>
           {book.asks.map((a, i) => (
             <div
-              key={i}
+              key={`ask-${a.price}-${i}`}
               className="relative grid grid-cols-2 px-2 py-0.5 hover:bg-nx-hover"
             >
               <div

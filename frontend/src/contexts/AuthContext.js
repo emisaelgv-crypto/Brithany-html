@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import api, { formatApiErrorDetail } from "../lib/api";
 
 const AuthContext = createContext(null);
@@ -12,7 +12,11 @@ export function AuthProvider({ children }) {
       const { data } = await api.get("/auth/me");
       setUser(data);
       return data;
-    } catch {
+    } catch (err) {
+      // Not authenticated or network error — treat as guest
+      if (err?.response?.status !== 401) {
+        console.error("auth/me failed:", err);
+      }
       setUser(false);
       return null;
     }
@@ -45,14 +49,22 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await api.post("/auth/logout");
-    } catch {
-      // ignore
+    } catch (err) {
+      console.warn("logout request failed (continuing local sign-out):", err);
     }
     setUser(false);
   };
 
+  const value = useMemo(
+    () => ({ user, setUser, login, register, logout, refreshMe }),
+    // login/register/logout are stable closures redefined per render but only
+    // used imperatively from event handlers; user + refreshMe are the real triggers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, refreshMe]
+  );
+
   return (
-    <AuthContext.Provider value={{ user, setUser, login, register, logout, refreshMe }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

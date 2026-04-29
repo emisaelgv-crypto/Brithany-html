@@ -11,7 +11,9 @@ export default function GEXPanel({ symbol }) {
       try {
         const { data: d } = await api.get(`/signals/gex/${encodeURIComponent(symbol)}`);
         if (alive) setData(d);
-      } catch {/* */}
+      } catch (err) {
+        console.error("GEX fetch failed:", err);
+      }
     };
     fetchData();
     const id = setInterval(fetchData, 5000);

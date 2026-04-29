@@ -16,7 +16,9 @@ export default function Alerts() {
           try {
             const { data } = await api.get("/signals/recent", { params: { symbol: sym, limit: 4 } });
             all.push(...data);
-          } catch {/* */}
+          } catch (err) {
+            console.error(`alerts fetch failed for ${sym}:`, err);
+          }
         })
       );
       if (alive) {
@@ -66,7 +68,7 @@ export default function Alerts() {
                   : "text-nx-muted";
               return (
                 <div
-                  key={i}
+                  key={`${s.symbol}-${s.type}-${s.ts}-${i}`}
                   className="grid grid-cols-[80px_120px_70px_1fr_80px_60px] px-3 py-1.5 border-b border-nx-border/50 hover:bg-nx-hover"
                 >
                   <span className="nx-mono text-[11px] text-nx-text">{s.symbol}</span>

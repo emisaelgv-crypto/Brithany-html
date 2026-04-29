@@ -246,7 +246,9 @@ export default function TradingChart({ symbol, digits = 2 }) {
         params: { timeframe, limit: 300 },
       });
       setCandles(data.candles);
-    } catch {/* */}
+    } catch (err) {
+      console.error(`candles fetch failed (${symbol} ${timeframe}):`, err);
+    }
   }, [symbol, timeframe]);
 
   useEffect(() => {
@@ -276,7 +278,7 @@ export default function TradingChart({ symbol, digits = 2 }) {
     };
     const removeLine = (key) => {
       if (indicatorSeriesRef.current[key] && chartRef.current) {
-        try { chartRef.current.removeSeries(indicatorSeriesRef.current[key]); } catch {/* */}
+        try { chartRef.current.removeSeries(indicatorSeriesRef.current[key]); } catch (err) { console.warn("removeSeries failed:", err); }
         delete indicatorSeriesRef.current[key];
       }
     };
@@ -451,7 +453,7 @@ export default function TradingChart({ symbol, digits = 2 }) {
     return () => {
       Object.values(created).forEach((arr) =>
         arr.forEach((pl) => {
-          try { series.removePriceLine(pl); } catch {/* */}
+          try { series.removePriceLine(pl); } catch (err) { console.warn("removePriceLine failed:", err); }
         })
       );
     };

@@ -25,7 +25,9 @@ export default function Journal() {
       const [a, b] = await Promise.all([api.get("/journal"), api.get("/journal/stats")]);
       setEntries(a.data);
       setStats(b.data);
-    } catch {/* */}
+    } catch (err) {
+      console.error("journal load failed:", err);
+    }
   };
 
   useEffect(() => {

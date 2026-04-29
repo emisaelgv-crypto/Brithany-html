@@ -17,7 +17,9 @@ export default function Dashboard() {
       try {
         const { data } = await api.get(`/market/quote/${encodeURIComponent(activeSymbol)}`);
         if (alive) setQuote(data);
-      } catch {/* */}
+      } catch (err) {
+        console.error("dashboard quote fetch failed:", err);
+      }
     };
     fetchQuote();
     const id = setInterval(fetchQuote, 2000);
