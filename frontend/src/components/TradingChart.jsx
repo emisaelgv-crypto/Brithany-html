@@ -172,17 +172,28 @@ export default function TradingChart({ symbol, digits = 2 }) {
 
     return () => {
       ro.disconnect();
-      chart.remove();
+      try { chart.remove(); } catch (err) { console.warn("chart.remove failed:", err); }
       chartRef.current = null;
       candleSeriesRef.current = null;
       indicatorSeriesRef.current = {};
     };
+    // Chart is created once per (symbol via parent key). Digits applied at mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [digits]);
+  }, []);
 
-  // Init RSI chart
+  // Init RSI chart — only when toggled ON, so the DOM ref must exist.
+  // We always mount the rsiRef div (just collapsed) so this effect can run safely.
   useEffect(() => {
-    if (!rsiRef.current) return;
+    if (!activeIndicators.rsi) {
+      // Tear down if exists
+      if (rsiChartRef.current) {
+        try { rsiChartRef.current.remove(); } catch (err) { console.warn("rsi remove:", err); }
+        rsiChartRef.current = null;
+        delete indicatorSeriesRef.current.rsi;
+      }
+      return;
+    }
+    if (rsiChartRef.current || !rsiRef.current) return;
     const c = createChart(rsiRef.current, {
       autoSize: true,
       localization: { locale: "en-US" },
@@ -197,11 +208,27 @@ export default function TradingChart({ symbol, digits = 2 }) {
       timeScale: { borderColor: "#30363D", visible: false },
     });
     rsiChartRef.current = c;
-    return () => c.remove();
-  }, []);
+    return () => {
+      if (rsiChartRef.current === c) {
+        try { c.remove(); } catch (err) { console.warn("rsi cleanup:", err); }
+        rsiChartRef.current = null;
+        delete indicatorSeriesRef.current.rsi;
+      }
+    };
+  }, [activeIndicators.rsi]);
 
   useEffect(() => {
-    if (!macdRef.current) return;
+    if (!activeIndicators.macd) {
+      if (macdChartRef.current) {
+        try { macdChartRef.current.remove(); } catch (err) { console.warn("macd remove:", err); }
+        macdChartRef.current = null;
+        delete indicatorSeriesRef.current.macd_line;
+        delete indicatorSeriesRef.current.macd_sig;
+        delete indicatorSeriesRef.current.macd_hist;
+      }
+      return;
+    }
+    if (macdChartRef.current || !macdRef.current) return;
     const c = createChart(macdRef.current, {
       autoSize: true,
       localization: { locale: "en-US" },
@@ -216,8 +243,16 @@ export default function TradingChart({ symbol, digits = 2 }) {
       timeScale: { borderColor: "#30363D", visible: false },
     });
     macdChartRef.current = c;
-    return () => c.remove();
-  }, []);
+    return () => {
+      if (macdChartRef.current === c) {
+        try { c.remove(); } catch (err) { console.warn("macd cleanup:", err); }
+        macdChartRef.current = null;
+        delete indicatorSeriesRef.current.macd_line;
+        delete indicatorSeriesRef.current.macd_sig;
+        delete indicatorSeriesRef.current.macd_hist;
+      }
+    };
+  }, [activeIndicators.macd]);
 
   // Sync time scales
   useEffect(() => {
@@ -234,18 +269,26 @@ export default function TradingChart({ symbol, digits = 2 }) {
     });
     return () => {
       // lightweight-charts cleanup
-      try { main.unsubscribeVisibleLogicalRangeChange?.(sub); } catch {/* */}
+      try { main.unsubscribeVisibleLogicalRangeChange?.(sub); } catch (err) { console.warn("unsubscribe failed:", err); }
     };
   }, [activeIndicators.rsi, activeIndicators.macd]);
 
-  // Fetch candles when symbol/timeframe change
+  // Fetch candles when symbol/timeframe change. Use mounted ref to avoid
+  // setState after unmount (which is what triggered the lightweight-charts
+  // insertBefore DOM error when the user clicked rapidly between symbols).
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+
   const loadCandles = useCallback(async () => {
     if (!symbol) return;
     try {
       const { data } = await api.get(`/market/candles/${encodeURIComponent(symbol)}`, {
         params: { timeframe, limit: 300 },
       });
-      setCandles(data.candles);
+      if (mountedRef.current) setCandles(data.candles);
     } catch (err) {
       console.error(`candles fetch failed (${symbol} ${timeframe}):`, err);
     }
@@ -579,18 +622,29 @@ export default function TradingChart({ symbol, digits = 2 }) {
         )}
       </div>
 
-      {activeIndicators.rsi && (
-        <div className="border-t border-nx-border h-[120px] relative">
-          <div className="absolute top-1 left-2 nx-mono text-[10px] text-nx-muted z-10">RSI 14</div>
-          <div ref={rsiRef} className="w-full h-full" />
+      {/* RSI/MACD sub-charts: always mounted in DOM to keep refs valid.
+          Visibility toggled via height/opacity, so lightweight-charts never
+          tries to manipulate a node React has already unmounted. */}
+      <div
+        className={`border-t border-nx-border relative overflow-hidden transition-[height] duration-200 ${
+          activeIndicators.rsi ? "h-[120px]" : "h-0 border-t-0"
+        }`}
+      >
+        <div className="absolute top-1 left-2 nx-mono text-[10px] text-nx-muted z-10 pointer-events-none">
+          RSI 14
         </div>
-      )}
-      {activeIndicators.macd && (
-        <div className="border-t border-nx-border h-[120px] relative">
-          <div className="absolute top-1 left-2 nx-mono text-[10px] text-nx-muted z-10">MACD 12/26/9</div>
-          <div ref={macdRef} className="w-full h-full" />
+        <div ref={rsiRef} className="w-full h-full" />
+      </div>
+      <div
+        className={`border-t border-nx-border relative overflow-hidden transition-[height] duration-200 ${
+          activeIndicators.macd ? "h-[120px]" : "h-0 border-t-0"
+        }`}
+      >
+        <div className="absolute top-1 left-2 nx-mono text-[10px] text-nx-muted z-10 pointer-events-none">
+          MACD 12/26/9
         </div>
-      )}
+        <div ref={macdRef} className="w-full h-full" />
+      </div>
     </div>
   );
 }

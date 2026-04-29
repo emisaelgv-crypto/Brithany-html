@@ -69,7 +69,9 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <TradingChart symbol={activeSymbol} digits={digits} />
+        {/* key={activeSymbol} forces a clean unmount/remount on symbol change,
+            preventing lightweight-charts DOM contamination across symbols. */}
+        <TradingChart key={activeSymbol} symbol={activeSymbol} digits={digits} />
       </main>
 
       <aside
